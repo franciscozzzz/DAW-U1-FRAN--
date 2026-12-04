@@ -1,23 +1,86 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
+import LoginView from '../views/LoginView.vue'
+import DashboardView from '../views/DashboardView.vue'
 import ServicesView from '../views/ServicesView.vue'
+import { useAuth } from '../services/auth'
 
 const routes = [
   {
     path: '/',
-    name: 'inicio',
-    component: HomeView
+    redirect: { name: 'dashboard' }
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: LoginView,
+    meta: { hideHeader: true }
+  },
+  {
+    path: '/dashboard',
+    name: 'dashboard',
+    component: DashboardView,
+    meta: { requiresAuth: true }
   },
   {
     path: '/servicios',
     name: 'servicios',
-    component: ServicesView
+    component: ServicesView,
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/servicios/admin',
+    name: 'servicios-admin',
+    // Corregido: Agregué el '../' que faltaba en el PDF
+    component: () => import('../views/servicios/ServicesAdminView.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: ['ADMIN_SISTEMA', 'ADMIN_SERVICIOS']
+    }
+  },
+  {
+    path: '/usuarios',
+    name: 'usuarios',
+    // Corregido: Agregué el '../' que faltaba en el PDF
+    component: () => import('../views/usuarios/UsersView.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: ['ADMIN_SISTEMA']
+    }
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: { name: 'dashboard' }
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.beforeEach(async to => {
+  const { initialized, authenticated, user, checkSession } = useAuth()
+  
+  if (!initialized.value) {
+    await checkSession()
+  }
+
+  if (to.meta.requiresAuth && !authenticated.value) {
+    return {
+      name: 'login',
+      query: { redirect: to.fullPath }
+    }
+  }
+
+  // Corregido: En el PDF faltaba abrir la llave '{' aquí
+  const requiredRoles = to.meta.roles
+  if (requiredRoles && !requiredRoles.includes(user.value?.rol)) {
+    return { name: 'dashboard' }
+  }
+
+  if (to.name === 'login' && authenticated.value) {
+    return { name: 'dashboard' }
+  }
 })
 
 export default router

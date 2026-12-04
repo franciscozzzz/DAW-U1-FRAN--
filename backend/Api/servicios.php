@@ -1,26 +1,37 @@
 <?php
+declare(strict_types=1);
+
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
+session_start();
+
+if (!isset($_SESSION['user'])) {
+    http_response_code(401);
+    echo json_encode([
+        'ok' => false,
+        'message' => 'Acceso no autorizado'
+    ]);
+    exit;
+}
 
 $servicios = [
     [
         'id' => 1,
         'nombre' => 'Desarrollo Web',
-        'descripcion' => 'Desarrollo de aplicaciones web empresariales.',
+        'descripcion' => 'Desarrollo de aplicaciones web.',
         'precio' => 8500
     ],
     [
         'id' => 2,
         'nombre' => 'Soporte Técnico',
-        'descripcion' => 'Servicio de soporte para infraestructura tecnológica.',
+        'descripcion' => 'Soporte de infraestructura.',
         'precio' => 3500
     ],
     [
         'id' => 3,
         'nombre' => 'Consultoría',
-        'descripcion' => 'Análisis y asesoría para proyectos tecnológicos.',
+        'descripcion' => 'Consultoría para proyectos tecnológicos.',
         'precio' => 5000
     ]
 ];
 
-echo json_encode($servicios, JSON_UNESCAPED_UNICODE);
+echo json_encode($servicios);
