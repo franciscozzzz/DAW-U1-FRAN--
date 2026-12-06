@@ -1,11 +1,22 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { listarServicios } from '../services/servicesApi'
+import { crearSolicitud } from '../services/requestsApi'
+import { useAuth } from '../services/auth'
+
+const { user } = useAuth()
 
 const servicios = ref([])
 const loading = ref(false)
 const error = ref('')
 const busqueda = ref('')
+
+const modalSolicitud = ref(false)
+const servicioSeleccionado = ref(null)
+const observaciones = ref('')
+const enviando = ref(false)
+const errorSolicitud = ref('')
+const mensajeExito = ref('')
 
 async function cargarServicios() {
   loading.value = true
@@ -48,6 +59,35 @@ function formatearDuracion(minutos) {
   return `${horas} h ${restantes} min`
 }
 
+function abrirSolicitud(servicio) {
+  servicioSeleccionado.value = servicio
+  observaciones.value = ''
+  errorSolicitud.value = ''
+  modalSolicitud.value = true
+}
+
+function cerrarSolicitud() {
+  if (enviando.value) return
+  modalSolicitud.value = false
+}
+
+async function confirmarSolicitud() {
+  enviando.value = true
+  errorSolicitud.value = ''
+  try {
+    await crearSolicitud({
+      servicio_id: servicioSeleccionado.value.id,
+      observaciones: observaciones.value
+    })
+    modalSolicitud.value = false
+    mensajeExito.value = `Solicitud registrada para "${servicioSeleccionado.value.nombre}".`
+  } catch (e) {
+    errorSolicitud.value = e.message || 'No fue posible registrar la solicitud'
+  } finally {
+    enviando.value = false
+  }
+}
+
 onMounted(cargarServicios)
 </script>
 
@@ -60,6 +100,12 @@ onMounted(cargarServicios)
         <p>Consulta los servicios disponibles y encuentra la opción que mejor se adapte a tus necesidades.</p>
       </div>
     </header>
+
+    <div v-if="mensajeExito" class="success-box" role="status">
+      <span>{{ mensajeExito }}</span>
+      <RouterLink to="/mis-solicitudes">Ver mis solicitudes</RouterLink>
+      <button type="button" class="success-close" @click="mensajeExito = ''">×</button>
+    </div>
 
     <section class="services-toolbar">
       <label class="search-box">
@@ -94,11 +140,11 @@ onMounted(cargarServicios)
           <div class="service-icon">✨</div>
           <span class="status-badge">Disponible</span>
         </div>
-        
+
         <div class="service-card-body">
           <h2>{{ servicio.nombre }}</h2>
           <p class="service-description">{{ servicio.descripcion }}</p>
-          
+
           <div class="service-details">
             <div>
               <span class="detail-label">Precio</span>
@@ -112,11 +158,49 @@ onMounted(cargarServicios)
         </div>
 
         <footer class="service-card-footer">
-          <button type="button" class="btn-service" disabled>
-            Contratación en siguiente etapa
+          <button
+            v-if="user?.rol === 'CLIENTE'"
+            type="button"
+            class="btn-service btn-service-active"
+            @click="abrirSolicitud(servicio)"
+          >
+            Solicitar servicio
+          </button>
+          <button v-else type="button" class="btn-service" disabled>
+            Solo los clientes pueden solicitar
           </button>
         </footer>
       </article>
+    </div>
+
+    <div v-if="modalSolicitud" class="modal-backdrop" @click.self="cerrarSolicitud">
+      <div class="modal-box" role="dialog" aria-modal="true">
+        <h2>Solicitar servicio</h2>
+        <p class="modal-service">
+          <strong>{{ servicioSeleccionado?.nombre }}</strong>
+          · {{ formatearPrecio(servicioSeleccionado?.precio) }}
+        </p>
+
+        <label class="modal-field">
+          <span>Observaciones (opcional)</span>
+          <textarea
+            v-model="observaciones"
+            rows="4"
+            placeholder="Escribe aquí cualquier detalle que el administrador deba saber..."
+          ></textarea>
+        </label>
+
+        <p v-if="errorSolicitud" class="modal-error" role="alert">{{ errorSolicitud }}</p>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" :disabled="enviando" @click="cerrarSolicitud">
+            Cancelar
+          </button>
+          <button type="button" class="btn-confirm" :disabled="enviando" @click="confirmarSolicitud">
+            {{ enviando ? 'Enviando...' : 'Confirmar solicitud' }}
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 </template>
@@ -149,12 +233,33 @@ onMounted(cargarServicios)
 .service-price { color: #4f46e5; font-size: 1.1rem; }
 .service-card-footer { padding: 0 1.25rem 1.25rem; }
 .btn-service { width: 100%; padding: 0.75rem; border: 0; border-radius: 0.65rem; font-weight: 700; color: #64748b; background: #f1f5f9; cursor: not-allowed; }
+.btn-service-active { color: white; background: #4f46e5; cursor: pointer; }
+.btn-service-active:hover { background: #4338ca; }
 .state-box { display: grid; place-items: center; gap: 0.75rem; min-height: 220px; padding: 2rem; text-align: center; border-radius: 1rem; background: white; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07); }
 .state-box h2, .state-box p { margin: 0; }
 .error-box { color: #991b1b; }
 .btn-retry { padding: 0.65rem 1rem; border: 0; border-radius: 0.6rem; color: white; background: #4f46e5; cursor: pointer; }
 .loader { width: 38px; height: 38px; border: 4px solid #e2e8f0; border-top-color: #4f46e5; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+.success-box { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1.1rem; border-radius: 0.8rem; color: #166534; background: #dcfce7; font-weight: 600; flex-wrap: wrap; }
+.success-box a { color: #166534; text-decoration: underline; }
+.success-close { margin-left: auto; border: 0; background: transparent; color: #166534; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+
+.modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgba(15, 23, 42, 0.55); }
+.modal-box { width: min(480px, 100%); padding: 1.6rem; border-radius: 1rem; background: white; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3); }
+.modal-box h2 { margin: 0 0 0.4rem; color: #0f172a; }
+.modal-service { margin: 0 0 1rem; color: #475569; }
+.modal-field { display: grid; gap: 0.4rem; color: #334155; font-weight: 600; }
+.modal-field textarea { width: 100%; box-sizing: border-box; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 0.65rem; font: inherit; resize: vertical; }
+.modal-field textarea:focus { outline: 3px solid rgba(79, 70, 229, 0.15); border-color: #6366f1; }
+.modal-error { margin: 0.8rem 0 0; color: #991b1b; font-weight: 600; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.7rem; margin-top: 1.2rem; }
+.btn-cancel, .btn-confirm { padding: 0.7rem 1.1rem; border: 0; border-radius: 0.6rem; font-weight: 700; cursor: pointer; }
+.btn-cancel { color: #334155; background: #e2e8f0; }
+.btn-confirm { color: white; background: #4f46e5; }
+.btn-cancel:disabled, .btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
+
 @media (max-width: 700px) {
   .services-hero { padding: 2rem 1.5rem; }
   .services-toolbar { align-items: stretch; flex-direction: column; }

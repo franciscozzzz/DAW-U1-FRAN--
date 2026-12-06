@@ -8,7 +8,7 @@ try {
     // Función auxiliar para no repetir código
     function crearOActualizarUsuario($pdo, $usuario, $nombre, $password, $rol) {
         $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-        
+
         $consulta = $pdo->prepare('SELECT id FROM usuarios WHERE usuario = :usuario LIMIT 1');
         $consulta->execute([':usuario' => $usuario]);
         $existente = $consulta->fetch();
@@ -18,7 +18,7 @@ try {
         } else {
             $sql = $pdo->prepare('INSERT INTO usuarios(usuario, nombre, password_hash, rol, activo) VALUES(:usuario, :nombre, :password_hash, :rol, 1)');
         }
-        
+
         $sql->execute([
             ':usuario' => $usuario,
             ':nombre' => $nombre,
@@ -27,11 +27,11 @@ try {
         ]);
     }
 
-    // 1. Usuario Administrador
-    crearOActualizarUsuario($pdo, 'admin', 'Administrador Demo', '123456', 'Administrador');
-    
-    // 2. Usuario Alumno (Actividad 27 del PDF)
-    crearOActualizarUsuario($pdo, 'alumno', 'Alumno de prueba', 'alumno2026', 'Usuario');
+    // 1. Administrador del sistema
+    crearOActualizarUsuario($pdo, 'admin', 'Administrador Demo', '123456', 'ADMIN_SISTEMA');
+
+    // 2. Cliente de prueba
+    crearOActualizarUsuario($pdo, 'alumno', 'Alumno de prueba', 'alumno2026', 'CLIENTE');
 
     echo "Usuarios creados/actualizados correctamente.\n";
 } catch (Throwable $e) {

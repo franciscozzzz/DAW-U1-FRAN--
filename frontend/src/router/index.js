@@ -30,7 +30,6 @@ const routes = [
   {
     path: '/servicios/admin',
     name: 'servicios-admin',
-    // Corregido: Agregué el '../' que faltaba en el PDF
     component: () => import('../views/servicios/ServicesAdminView.vue'),
     meta: {
       requiresAuth: true,
@@ -40,11 +39,28 @@ const routes = [
   {
     path: '/usuarios',
     name: 'usuarios',
-    // Corregido: Agregué el '../' que faltaba en el PDF
     component: () => import('../views/usuarios/UsersView.vue'),
     meta: {
       requiresAuth: true,
       roles: ['ADMIN_SISTEMA']
+    }
+  },
+  {
+    path: '/mis-solicitudes',
+    name: 'mis-solicitudes',
+    component: () => import('../views/solicitudes/MyRequestsView.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: ['CLIENTE']
+    }
+  },
+  {
+    path: '/solicitudes',
+    name: 'solicitudes',
+    component: () => import('../views/solicitudes/RequestsAdminView.vue'),
+    meta: {
+      requiresAuth: true,
+      roles: ['ADMIN_SISTEMA', 'ADMIN_SERVICIOS']
     }
   },
   {
@@ -60,7 +76,7 @@ const router = createRouter({
 
 router.beforeEach(async to => {
   const { initialized, authenticated, user, checkSession } = useAuth()
-  
+
   if (!initialized.value) {
     await checkSession()
   }
@@ -72,7 +88,6 @@ router.beforeEach(async to => {
     }
   }
 
-  // Corregido: En el PDF faltaba abrir la llave '{' aquí
   const requiredRoles = to.meta.roles
   if (requiredRoles && !requiredRoles.includes(user.value?.rol)) {
     return { name: 'dashboard' }

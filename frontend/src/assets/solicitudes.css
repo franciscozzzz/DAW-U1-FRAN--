@@ -1,0 +1,15 @@
+.status-badge-req { display: inline-block; padding: .35rem .7rem; border-radius: 999px; font-size: .82rem; font-weight: 700; }
+.status-solicitada { color: #92400e; background: #fef3c7; }
+.status-autorizada { color: #1e40af; background: #dbeafe; }
+.status-programada { color: #5b21b6; background: #ede9fe; }
+.status-en_proceso { color: #0e7490; background: #cffafe; }
+.status-completada { color: #166534; background: #dcfce7; }
+.status-rechazada, .status-cancelada { color: #991b1b; background: #fee2e2; }
+
+.timeline-item { position: relative; margin: 0 0 1rem .7rem; padding: 0 0 1rem 1.5rem; border-left: 2px solid #cbd5e1; }
+.timeline-item::before { content: ''; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #4f46e5; }
+.timeline-item:last-child { border-left-color: transparent; padding-bottom: 0; margin-bottom: 0; }
+.timeline-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.timeline-date { color: #64748b; font-size: .82rem; }
+.timeline-text { margin: .3rem 0 0; color: #334155; }
+.timeline-user { margin: .15rem 0 0; color: #94a3b8; font-size: .8rem; }
