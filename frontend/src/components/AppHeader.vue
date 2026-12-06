@@ -33,6 +33,14 @@ async function cerrarSesion() {
       <RouterLink v-if="user?.rol === 'ADMIN_SISTEMA' || user?.rol === 'ADMIN_SERVICIOS'" to="/servicios/admin">
         Administrar servicios
       </RouterLink>
+
+      <RouterLink v-if="user?.rol === 'CLIENTE'" to="/mis-solicitudes">
+        Mis solicitudes
+      </RouterLink>
+
+      <RouterLink v-if="user?.rol === 'ADMIN_SISTEMA' || user?.rol === 'ADMIN_SERVICIOS'" to="/solicitudes">
+        Solicitudes
+      </RouterLink>
       
     </nav>
 

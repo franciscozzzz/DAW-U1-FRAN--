@@ -8,7 +8,8 @@ require_once __DIR__ . '/../../helpers/auth.php';
 
 requireRole(['ADMIN_SISTEMA', 'ADMIN_SERVICIOS']);
 
-if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+// Recibe POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(405, ['ok' => false, 'message' => 'Método no permitido']);
 }
 

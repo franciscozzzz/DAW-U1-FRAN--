@@ -110,8 +110,8 @@ onMounted(cargar)
     </header>
 
     <DataGrid :rows="usuarios" :columns="columns" title="Reporte de Usuarios" fileName="usuarios">
-      <!-- El slot recibe el row completo para pasarlo a las funciones -->
-      <template #actions="{ row }">
+      <!-- AQUÍ ESTABA EL ERROR: Se agregó "cell-" para que coincida con el DataGrid -->
+      <template #cell-actions="{ row }">
         <div class="row-actions">
           <button class="action-edit" @click="editar(row)">Editar</button>
           <button class="action-status" @click="cambiarEstado(row)">

@@ -189,7 +189,7 @@ onMounted(cargar)
     </div>
 
     <DataGrid v-if="!loading" :rows="servicios" :columns="columns" title="Reporte de Servicios" file-name="servicios">
-      <template #actions="{ row }">
+     <template #cell-actions="{ row }">
         <div class="row-actions">
           <button type="button" class="action-edit" title="Editar servicio" @click="editar(row)">
             Editar

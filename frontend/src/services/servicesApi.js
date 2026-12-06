@@ -14,14 +14,14 @@ export function crearServicio(data) {
 
 export function actualizarServicio(id, data) {
   return apiFetch(`/api/servicios/update.php?id=${id}`, {
-    method: 'PUT',
+    method: 'POST', // Antes era PUT
     body: JSON.stringify(data)
   })
 }
 
 export function cambiarEstadoServicio(id, activo) {
   return apiFetch(`/api/servicios/status.php?id=${id}`, {
-    method: 'PATCH',
+    method: 'POST', // Antes era PATCH
     body: JSON.stringify({ activo })
   })
 }

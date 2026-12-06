@@ -261,6 +261,7 @@ onMounted(cargarServicios)
 .btn-cancel:disabled, .btn-confirm:disabled { opacity: 0.6; cursor: not-allowed; }
 
 @media (max-width: 700px) {
+
   .services-hero { padding: 2rem 1.5rem; }
   .services-toolbar { align-items: stretch; flex-direction: column; }
   .services-grid { grid-template-columns: 1fr; }

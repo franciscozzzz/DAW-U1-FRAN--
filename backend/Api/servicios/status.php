@@ -8,7 +8,8 @@ require_once __DIR__ . '/../../helpers/auth.php';
 
 requireRole(['ADMIN_SISTEMA', 'ADMIN_SERVICIOS']);
 
-if ($_SERVER['REQUEST_METHOD'] !== 'PUT') {
+// Recibe POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(405, ['ok' => false, 'message' => 'Método no permitido']);
 }
 
@@ -18,41 +19,25 @@ if (!$id || $id <= 0) {
 }
 
 $data = readJson();
-$nombre = trim((string)($data['nombre'] ?? ''));
-$descripcion = trim((string)($data['descripcion'] ?? ''));
-$precio = round((float)($data['precio'] ?? -1), 2);
-$duracion = (int)($data['duracion_minutos'] ?? -1);
-$activo = (int)($data['activo'] ?? 1);
 
-$errors = [];
-if ($nombre === '') $errors['nombre'] = 'El nombre es obligatorio';
-if ($descripcion === '') $errors['descripcion'] = 'La descripción es obligatoria';
-if ($precio < 0) $errors['precio'] = 'El precio no puede ser negativo';
-if ($duracion <= 0) $errors['duracion_minutos'] = 'La duración debe ser mayor a cero';
-if (!in_array($activo, [0, 1], true)) $errors['activo'] = 'Estado no válido';
+// Solo recibimos el campo 'activo'
+$activo = (int)($data['activo'] ?? -1);
 
-if (!empty($errors)) {
-    jsonResponse(422, ['ok' => false, 'message' => 'Existen datos incorrectos', 'errors' => $errors]);
+if (!in_array($activo, [0, 1], true)) {
+    jsonResponse(422, ['ok' => false, 'message' => 'Estado no válido']);
 }
 
 try {
     $pdo = getPDO();
-    $stmtExiste = $pdo->prepare('SELECT id FROM servicios WHERE nombre = :nombre AND id <> :id LIMIT 1');
-    $stmtExiste->execute([':nombre' => $nombre, ':id' => $id]);
-    if ($stmtExiste->fetch()) {
-        jsonResponse(409, ['ok' => false, 'message' => 'Ya existe otro servicio con ese nombre']);
-    }
-
-    $stmt = $pdo->prepare('UPDATE servicios SET nombre = :nombre, descripcion = :descripcion, precio = :precio, duracion_minutos = :duracion, activo = :activo WHERE id = :id');
-    $stmt->execute([
-        ':nombre' => $nombre, ':descripcion' => $descripcion, ':precio' => $precio, 
-        ':duracion' => $duracion, ':activo' => $activo, ':id' => $id
-    ]);
+    
+    // Solo actualizamos la columna 'activo'
+    $stmt = $pdo->prepare('UPDATE servicios SET activo = :activo WHERE id = :id');
+    $stmt->execute([':activo' => $activo, ':id' => $id]);
 
     $stmtRes = $pdo->prepare('SELECT * FROM servicios WHERE id = :id LIMIT 1');
     $stmtRes->execute([':id' => $id]);
-    jsonResponse(200, ['ok' => true, 'message' => 'Servicio actualizado', 'data' => $stmtRes->fetch()]);
+    jsonResponse(200, ['ok' => true, 'message' => 'Estado actualizado correctamente', 'data' => $stmtRes->fetch()]);
 
 } catch (PDOException $e) {
-    jsonResponse(500, ['ok' => false, 'message' => 'Error al actualizar servicio']);
+    jsonResponse(500, ['ok' => false, 'message' => 'Error al actualizar el estado del servicio']);
 }
